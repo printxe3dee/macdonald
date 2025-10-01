@@ -1,0 +1,222 @@
+<!--
+Page: macdo_mobile_order_page.html
+Version modifiée: remplacé les emojis par images + emplacement logo personnalisé
+-->
+
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Articles disponibles</title>
+  <style>
+    :root{
+      --brand-red:#d62828;
+      --brand-yellow:#ffcc00;
+      --bg:#fff7ef;
+      --card:#ffffff;
+      --muted:#666;
+      --shadow: 0 6px 18px rgba(0,0,0,0.12);
+      --radius:16px;
+    }
+    *{box-sizing:border-box}
+    html,body {
+  height: 100%;
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+  background: #fff;
+  color: #222;
+}
+
+    .safe{padding:env(safe-area-inset-top,16px) 16px env(safe-area-inset-bottom,16px);}
+
+    header{display:flex;align-items:center;gap:12px;padding:12px 0;}
+    .logo-wrap{display:flex;align-items:center;gap:10px}
+    .logo {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  overflow: hidden;
+  /* Supprime le fond et l'ombre */
+  background: none;
+  box-shadow: none;
+}
+    .logo img{width:100%;height:100%;object-fit:cover}
+    h1{font-size:18px;margin:0}
+    p.subtitle{margin:0;font-size:12px;color:var(--muted)}
+
+    .card{background:var(--card);border-radius:22px;padding:18px;box-shadow:var(--shadow);}
+    .hero{display:flex;align-items:center;gap:12px}
+    .hero .big{font-size:20px;font-weight:700}
+    .hero p{margin:0;color:var(--muted)}
+
+    .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px}
+    .item{background:#fff;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;border:1px solid rgba(0,0,0,0.04);cursor:pointer;transition:transform 140ms ease, box-shadow 140ms ease}
+    .item:active{transform:scale(0.99)}
+    .item .thumb{width:84px;height:84px;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#f6f6f6}
+    .item .thumb img{width:100%;height:100%;object-fit:cover}
+    .item .label{font-weight:600}
+    .item .small{font-size:12px;color:var(--muted)}
+
+    footer{margin-top:14px;font-size:13px;color:var(--muted);text-align:center}
+
+    .overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.45);z-index:60}
+    .overlay.open{display:flex}
+    .modal{width:92%;max-width:420px;background:var(--card);border-radius:18px;padding:16px;box-shadow:0 20px 40px rgba(0,0,0,0.24)}
+    .modal h2{margin:0 0 6px 0}
+    .modal p{margin:0 0 12px 0;color:var(--muted)}
+    .links{display:flex;flex-direction:column;gap:8px}
+    .link-btn{padding:10px;border-radius:12px;background: #144d29; /* Couleur unie */;text-align:center;font-weight:700;border:0;cursor:pointer;color:#fff;transition:background .18s}
+    .link-btn:hover,
+    .link-btn:focus {background: #197a3a;}
+    .close{font-size:14px;background:transparent;border:0;color:var(--muted);cursor:pointer}
+
+    @media(min-width:520px){
+      .grid{grid-template-columns:repeat(3,1fr)}
+    }
+  </style>
+</head>
+<body>
+  <div class="safe">
+    <header>
+      <div class="logo-wrap">
+        <div class="logo" id="brandLogo">
+          <!-- Remplacez logo.png par votre fichier logo -->
+          <img src="https://turbologo.com/articles/wp-content/uploads/2019/07/mcdonalds-famous-logo.jpg" alt="Logo">
+        </div>
+      </div>
+      <div style="flex:1">
+        <h1>Articles disponibles</h1>
+        <p class="subtitle">Montrez le lien au vendeur</p>
+      </div>
+    </header>
+
+    <main class="card" role="main">
+      <div class="hero">
+        <div class="big">Que voulez-vous manger ?</div>
+      </div>
+
+      <div class="grid" id="itemsGrid"></div>
+
+      <footer>
+        <p>Tapez sur l'article pour afficher le lien à montrer.</p>
+      </footer>
+    </main>
+  </div>
+
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal" role="document">
+      <h2 id="modalTitle">Lien</h2>
+      <p id="modalDesc">Montrez ce lien au vendeur ou ouvrez-le si nécessaire.</p>
+      <div class="links" id="linksContainer"></div>
+      <div style="display:flex;gap:8px;margin-top:12px;justify-content:flex-end">
+        <button class="close" id="copyBtn">Copier lien</button>
+        <button class="close" id="openBtn">Ouvrir</button>
+        <button class="close" id="closeModal">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const LINKS = {
+  "nuggets": [
+    {label: 'Lien Nuggets 1', url: 'https://contreparty.fr/use_gain/216/b7d143a2-ff99-4bef-919d-50e94d51a768?expires=1761904446&signature=7e7fd8baafa55982b1d397337108aa86f8d7f8e2e338fc35effd4dba217211aa'},
+    {label: 'Lien Nuggets 2', url: 'https://contreparty.fr/use_gain/216/5de006f2-1ae1-4f17-86dd-5dca08be878e?expires=1761938562&signature=7876e9aeba456839779aa2e29012c79049b1cabaa4c59f081da81c7e8dea10b5'},
+    {label: 'Lien Nuggets 3', url: 'https://contreparty.fr/use_gain/216/b8c7ee38-54fa-4a00-bcf4-972e9a7687db?expires=1762001010&signature=48cbfc1c26c68979bb86634ae549b16fe57bb2d4fdef9ddc35edc038af05c5ae'},
+  ],
+  "sundae": [
+    {label: 'Lien Sundae', url: 'https://contreparty.fr/use_gain/216/d3460655-79eb-4c2a-bbdf-ec52d192e127?expires=1761933434&signature=b32f507a92548e8a55600d0151c428d74704244a36b47b847a5331fd06b18641'},
+    {label: 'Lien Sundae 2', url: 'https://contreparty.fr/use_gain/216/8f79b1a6-118b-429a-b8f4-7b3189e9effe?expires=1761932531&signature=94b2c445874a44fc56ab70206f67719eee442e69e6226c50945a7893df8489af'}
+  ],
+  "cheeseburger": [
+    {label: 'Lien Cheeseburger 1', url: 'https://contreparty.fr/use_gain/216/f8f2d879-8d0d-4507-a523-a076ce2e1323?expires=1761903583&signature=5f8ed8b8ce3ec06ce4d2ad552ca174182c197be2ed8c44d2bb6a7b8ca1d579a9'},
+    {label: 'Lien Cheeseburger 2', url: 'https://contreparty.fr/use_gain/216/0df880fa-1079-4e64-8f1f-08a114f20058?expires=1761914835&signature=5b2ff632dd9fe3b4d5dca2af504f75c15282a92bb035f42a7fb6645a29b97ef8'},
+    {label: 'Lien Cheeseburger 5', url: 'https://contreparty.fr/use_gain/216/a6d1a4d5-4aff-41ab-b5d0-6558ad2a707a?expires=1761934535&signature=ce7cd90166750e499f3a61b5f27b830461f20e3df1a3a1eeff2a25de75aa52c5'}
+  ]
+};
+
+    const ITEMS = [
+      {key: 'nuggets', name: 'Nuggets', desc: '4 pièces', img: 'https://www.mcdo-strasbourg.fr/wp-content/uploads/2022/06/SACHET-4-NUGGETS_0-1-1.png'},
+      {key: 'sundae', name: 'Sundae', desc: 'Glace & sauce', img: 'https://eu-images.contentstack.com/v3/assets/blt5004e64d3579c43f/blt0b4faca4ac6e9757/650d86f0063da8915aeaaa5e/400x400-2.png?auto=webp'},
+      {key: 'cheeseburger', name: 'Cheeseburger', desc: 'Fromage fondu', img: 'https://eu-images.contentstack.com/v3/assets/blt5004e64d3579c43f/blt2b47e0f28b8e53d7/666c673775b6dfc234a08c52/Cheeseburger_GLOBAL_400x400px_72DPI_V2.png?auto=webp'}
+    ];
+
+    const grid = document.getElementById('itemsGrid');
+    function createItemCard(item){
+      const el = document.createElement('button');
+      el.className = 'item';
+      el.type = 'button';
+      el.setAttribute('data-key', item.key);
+      el.innerHTML = `
+        <div class="thumb"><img src="${item.img}" alt="${item.name}"></div>
+        <div class="label">${item.name}</div>
+        <div class="small">${item.desc}</div>
+      `;
+      el.addEventListener('click', ()=>onItemClick(item));
+      return el;
+    }
+
+    ITEMS.forEach(it=>grid.appendChild(createItemCard(it)));
+
+    const overlay = document.getElementById('overlay');
+    const linksContainer = document.getElementById('linksContainer');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalDesc = document.getElementById('modalDesc');
+    const closeModalBtn = document.getElementById('closeModal');
+    const openBtn = document.getElementById('openBtn');
+    const copyBtn = document.getElementById('copyBtn');
+
+    let currentUrl = null;
+
+    function onItemClick(item){
+      const list = LINKS[item.key] || [];
+      modalTitle.textContent = item.name;
+      modalDesc.textContent = 'Montrez ce(s) lien(s) au vendeur :';
+      linksContainer.innerHTML = '';
+      if(list.length === 0){
+        linksContainer.innerHTML = '<div style="color:var(--muted)">Aucun lien configuré pour cet item.</div>';
+        currentUrl = null;
+      } else {
+        list.forEach((lk, i)=>{
+          const b = document.createElement('button');
+          b.className = 'link-btn';
+          b.type = 'button';
+          b.textContent = lk.label;
+          b.addEventListener('click', ()=>{ window.open(lk.url, '_blank'); });
+          linksContainer.appendChild(b);
+          if(i===0) currentUrl = lk.url;
+        });
+      }
+      overlay.classList.add('open');
+      overlay.setAttribute('aria-hidden','false');
+    }
+
+    closeModalBtn.addEventListener('click', closeModal);
+    overlay.addEventListener('click', (e)=>{ if(e.target===overlay) closeModal(); });
+
+    function closeModal(){
+      overlay.classList.remove('open');
+      overlay.setAttribute('aria-hidden','true');
+      currentUrl = null;
+    }
+
+    openBtn.addEventListener('click', ()=>{
+      if(currentUrl) window.open(currentUrl, '_blank');
+      else alert('Aucun lien à ouvrir');
+    });
+
+    copyBtn.addEventListener('click', async ()=>{
+      if(!currentUrl){ alert('Aucun lien à copier'); return; }
+      try{
+        await navigator.clipboard.writeText(currentUrl);
+        copyBtn.textContent = 'Copié ✓';
+        setTimeout(()=>copyBtn.textContent = 'Copier lien', 1500);
+      }catch(e){
+        prompt('Copiez ce lien :', currentUrl);
+      }
+    });
+
+    window.addEventListener('keydown', (e)=>{ if(e.key==='Escape') closeModal(); });
+  </script>
+</body>
+</html>
